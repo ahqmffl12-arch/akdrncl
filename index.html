@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>안과 홈페이지</title>
+    
+    <!-- [디자인 도구] -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Noto Sans KR', sans-serif; word-break: keep-all; overflow-x: hidden; scroll-behavior: smooth; }
+        .font-serif { font-family: 'Playfair Display', serif; }
+        .shimmer-text { background: linear-gradient(to right, #1e3a8a 0%, #d4af37 50%, #1e3a8a 100%); background-size: 200% auto; color: transparent; -webkit-background-clip: text; background-clip: text; animation: shine 3s linear infinite; }
+        @keyframes shine { to { background-position: 200% center; } }
+        .twinkle-bg { position: relative; }
+        .twinkle-bg::before { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(circle, rgba(212,175,55,0.1) 1px, transparent 1px); background-size: 30px 30px; animation: moveBackground 60s linear infinite; pointer-events: none; z-index: 0; }
+        @keyframes moveBackground { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .gold-card { background: white; border: 1px solid rgba(212, 175, 55, 0.2); box-shadow: 0 5px 15px rgba(0,0,0,0.05); transition: all 0.4s; }
+        .gold-card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(212, 175, 55, 0.3); border-color: rgba(212, 175, 55, 0.6); }
+        .reveal { opacity: 0; transform: translateY(40px); transition: all 1s ease-out; }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+    </style>
+</head>
+<body class="text-gray-800 relative">
+
+    <!-- ★ 설정 상자 (내용 수정) ★ -->
+    <script>
+        // 1. [기본 정보]
+        const 병원정보 = {
+            이름: "강형구 스페셜 안과",
+            전화번호: "010-4782-5779",
+            주소: "서울 서초구 동광로 15-1, 2층",
+            카톡링크: "https://open.kakao.com/o/sArVzQei", 
+            
+            // ▼ 보내주신 네이버 지도 링크를 여기에 넣었습니다!
+            지도링크: "https://naver.me/xyTorXTb" 
+        };
+
+        // 2. [글자 바꾸기]
+        const 글자설정 = {
+            // [1번] 메인
+            메인_작은제목: "PREMIUM EYE CLINIC",
+            메인_큰제목: "매일 아침 눈 뜨는 것이<br>두려우신가요? ✨",
+            메인_설명: "침침한 시야, 뻑뻑한 통증.<br>수술만이 정답은 아닙니다. <strong>비수술 중심의 1:1 맞춤 케어</strong>로<br>당신의 선명한 일상을 되찾아 드립니다.",
+            메인_버튼1: "전화 예약", 메인_버튼2: "카톡 예약", 
+
+            // [2번] 자가진단 (파란 영어 삭제됨)
+            진단_제목: "혹시 이런 증상,<br>겪고 계시지 않나요?",
+            진단1_제목: "뿌연 시야", 진단1_내용: "안경을 써도 글씨가 선명하지 않고 막이 낀 것처럼 답답하다.",
+            진단2_제목: "심한 빛 번짐", 진단2_내용: "가로등이나 자동차 헤드라이트 불빛이 심하게 퍼져 보인다.",
+            진단3_제목: "잦은 두통과 피로", 진단3_내용: "오후만 되면 눈이 뻑뻑하고 머리가 지끈거려 집중이 안 된다.",
+
+            // [3번] 위기
+            경고_검은글씨: "방치된 눈의 피로,<br>", 경고_붉은글씨: "평생 시력을 앗아갈 수 있습니다.",
+            경고_설명: "노안, 백내장, 황반변성...<br>단순한 노화 현상이라 생각하고 넘기기엔<br>진행 속도가 너무 빠릅니다.<br><br><strong>지금이 치료의 골든타임입니다.</strong>",
+            경고_예약자수: "이번 주 42명이 정밀 검사를 예약했습니다.",
+
+            // [4번] 소개
+            소개_제목: "Why Bright Eyes?", 소개_설명: "대학병원급 장비와 10년 경력의 노하우.<br>당신의 눈을 위한 <strong class='text-white'>가장 확실한 선택</strong>입니다.",
+
+            // [5번] 숫자
+            숫자1: "15", 숫자1_설명: "년의 임상 경험", 숫자2: "1.2만", 숫자2_설명: "누적 진료 건수",
+            숫자3: "50+", 숫자3_설명: "정밀 검사 항목", 숫자4: "1:1", 숫자4_설명: "책임 주치의 제도",
+
+            // [6번] 철학 (파란 영어 삭제됨)
+            철학_제목: "과잉 진료 없는<br><span class='text-blue-900 bg-blue-100 px-1'>양심 진료</span>를 약속합니다.",
+            철학1_제목: "1일 수술 인원 제한", 철학1_내용: "최상의 컨디션 유지를 위해 하루 수술 인원을 제한합니다.",
+            철학2_제목: "평생 주치의 시스템", 철학2_내용: "수술 후 관리까지 끝까지 책임집니다.",
+
+            // [8번] 원장님
+            원장_영어제목: "프로필", 원장_인사말: "가족을 치료하는 마음으로,<br><span class='text-gray-400'>진심을 담습니다.</span>",
+            원장_이력1: "안과 전문의 / 의학박사", 원장_이력2: "前 대학병원 안과 교수", 원장_이력3: "대한안과학회 정회원",
+
+            // [9번] 내부 시설 (★수정된 부분★)
+            시설_제목: "프리미엄 시설", 
+            시설_설명: "호텔급 힐링 스페이스"
+        };
+
+        // 3. [사진 바꾸기]
+        const 사진첩 = {
+            'img-hero': 'https://images.unsplash.com/photo-1579684385180-1ea55f9f74a4?q=80&w=2070&auto=format&fit=crop', // [1번] 메인 배경
+            'img-danger': 'https://i.postimg.cc/W4p2K2t3/daunlodeu-(3).jpg', // [3번] 위기 사진
+            'img-philosophy': 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?q=80&w=1964&auto=format&fit=crop', // [6번] 철학
+            'img-doctor': 'https://i.postimg.cc/J79DDBYK/Kakao-Talk-20250430-150436304.jpg', // [8번] 원장님
+            
+            // ▼ [12번] 지도 사진
+            'img-map': 'https://i.postimg.cc/jS2GpLtw/hwamyeon-kaebcheo-2026-02-10-172113.png', 
+            
+            // [7번] 장비
+            'img-tech1': 'https://i.postimg.cc/qB51YQDM/daunlodeu-(2).jpg', 
+            'img-tech2': 'https://images.unsplash.com/photo-1516549655169-df83a0774514?q=80&w=2070&auto=format&fit=crop',
+            'img-tech3': 'https://images.unsplash.com/photo-1579154204601-01588f351e67?q=80&w=2070&auto=format&fit=crop',
+            
+            // [9번] 시설 (★사진 4장으로 추가됨★)
+            'img-interior-main': 'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?q=80&w=2053&auto=format&fit=crop',
+            'img-interior-1': 'https://images.unsplash.com/photo-1504813184591-01572f98c85f?q=80&w=2071&auto=format&fit=crop',
+            'img-interior-2': 'https://i.postimg.cc/wjJ4DJVK/daunlodeu-(1).jpg',
+            'img-interior-3': 'https://images.unsplash.com/photo-1538108149393-fbbd81895907?q=80&w=2128&auto=format&fit=crop',
+            'img-interior-4': 'https://images.unsplash.com/photo-1512678080530-7760d81faba6?q=80&w=2074&auto=format&fit=crop' // ★추가된 사진★
+        };
+    </script>
+
+    <!-- [메뉴바] -->
+    <header class="fixed top-0 w-full z-50 bg-white/95 backdrop-blur-md border-b border-gray-100 h-16" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 h-full flex justify-between items-center">
+            <h1 class="text-xl font-bold text-blue-900 flex items-center gap-2">
+                <i class="fa-solid fa-star text-yellow-500 animate-spin-slow"></i> <span class="txt-name">BRIGHT EYES</span>
+            </h1>
+            <nav class="hidden md:flex gap-8 text-sm font-medium text-gray-600">
+                <a href="#pain-point" class="hover:text-blue-900">자가진단</a>
+                <a href="#solution" class="hover:text-blue-900">진료철학</a>
+                <a href="#doctor" class="hover:text-blue-900">의료진</a>
+                <a href="#process" class="hover:text-blue-900">진료안내</a>
+                <a href="#location" class="hover:text-blue-900">오시는길</a>
+            </nav>
+            <a href="#" class="btn-call bg-blue-900 text-white px-5 py-2 rounded-full text-xs font-bold hover:bg-blue-800 shadow-lg flex items-center gap-2"><i class="fa-solid fa-phone"></i> 전화 상담</a>
+        </div>
+    </header>
+
+    <!-- [1번] 메인 -->
+    <section class="relative h-screen min-h-[640px] flex items-center justify-center overflow-hidden bg-gray-900">
+        <div class="absolute inset-0 z-0"><img id="img-hero" src="" class="w-full h-full object-cover opacity-50 scale-105 animate-[pulse_10s_infinite]"><div class="absolute inset-0 bg-gradient-to-t from-gray-900 via-gray-900/40 to-transparent"></div></div>
+        <div class="relative z-10 text-center px-6 max-w-3xl reveal active">
+            <span id="txt-main-sub" class="inline-block py-1 px-3 rounded-full bg-white/10 border border-white/20 text-yellow-400 text-xs font-bold mb-6">PREMIUM EYE CLINIC</span>
+            <h2 id="txt-main-title" class="text-4xl md:text-6xl font-bold text-white leading-tight mb-6 drop-shadow-lg"></h2>
+            <p id="txt-main-desc" class="text-gray-200 text-lg md:text-xl mb-10 font-light leading-relaxed"></p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <!-- [버튼 색상 변경] 파란색 전화 예약 버튼 -->
+                <a href="#" id="txt-main-btn1" class="btn-call bg-blue-900 text-white px-10 py-4 rounded-full font-bold text-lg hover:bg-blue-800 transition shadow-[0_0_20px_rgba(30,58,138,0.5)] transform hover:scale-105 border border-blue-800">전화 예약</a>
+                <!-- [버튼 색상 변경] 노란색 카톡 예약 버튼 -->
+                <a href="#" id="txt-main-btn2" class="btn-kakao bg-yellow-400 text-black px-10 py-4 rounded-full font-bold text-lg hover:bg-yellow-300 transition shadow-[0_0_20px_rgba(250,204,21,0.5)] transform hover:scale-105 border border-yellow-400">카톡 예약</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- [2번] 자가진단 (파란 글씨 삭제됨!) -->
+    <section id="pain-point" class="py-24 bg-white twinkle-bg">
+        <div class="max-w-5xl mx-auto px-6">
+            <div class="text-center mb-16 reveal">
+                <!-- 여기 있던 파란색 SYMPTOM CHECK 글자를 지웠습니다 -->
+                <h2 id="txt-check-title" class="text-3xl font-bold text-gray-900"></h2>
+            </div>
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 reveal">
+                <div class="gold-card p-8 rounded-2xl"><div class="w-12 h-12 bg-red-50 text-red-500 rounded-full flex items-center justify-center mb-4 text-xl"><i class="fa-solid fa-check"></i></div><h4 id="txt-check1-title" class="font-bold text-lg mb-2"></h4><p id="txt-check1-desc" class="text-gray-600 text-sm"></p></div>
+                <div class="gold-card p-8 rounded-2xl"><div class="w-12 h-12 bg-red-50 text-red-500 rounded-full flex items-center justify-center mb-4 text-xl"><i class="fa-solid fa-check"></i></div><h4 id="txt-check2-title" class="font-bold text-lg mb-2"></h4><p id="txt-check2-desc" class="text-gray-600 text-sm"></p></div>
+                <div class="gold-card p-8 rounded-2xl"><div class="w-12 h-12 bg-red-50 text-red-500 rounded-full flex items-center justify-center mb-4 text-xl"><i class="fa-solid fa-check"></i></div><h4 id="txt-check3-title" class="font-bold text-lg mb-2"></h4><p id="txt-check3-desc" class="text-gray-600 text-sm"></p></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- [3번] 위기 -->
+    <section class="py-20 bg-gray-50 relative overflow-hidden">
+        <div class="max-w-6xl mx-auto px-6 flex flex-col md:flex-row items-center gap-12 reveal">
+            <div class="w-full md:w-1/2 relative group"><div class="absolute -inset-2 bg-gradient-to-r from-red-500 to-orange-500 rounded-2xl opacity-20 blur-lg group-hover:opacity-40 transition duration-1000"></div><img id="img-danger" src="" class="relative rounded-2xl shadow-2xl w-full h-[400px] object-cover grayscale group-hover:grayscale-0 transition duration-700"></div>
+            <div class="w-full md:w-1/2"><h2 class="text-3xl font-bold mb-6 text-gray-900 leading-tight"><span id="txt-danger-black"></span><span id="txt-danger-red" class="text-red-600 decoration-red-200 underline decoration-4 underline-offset-4"></span></h2><p id="txt-danger-desc" class="text-gray-600 leading-relaxed mb-8 text-lg"></p><div class="flex items-center gap-4 text-sm font-bold text-blue-900"><div class="flex -space-x-2"><div class="w-8 h-8 rounded-full bg-gray-300 border-2 border-white"></div><div class="w-8 h-8 rounded-full bg-gray-400 border-2 border-white"></div><div class="w-8 h-8 rounded-full bg-gray-500 border-2 border-white"></div></div><span id="txt-danger-count"></span></div></div>
+        </div>
+    </section>
+
+    <!-- [4번] 소개 -->
+    <section id="solution" class="py-24 bg-blue-900 text-white text-center relative overflow-hidden">
+        <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] opacity-30"></div>
+        <div class="relative z-10 max-w-4xl mx-auto px-6 reveal"><h2 id="txt-intro-title" class="text-4xl md:text-5xl font-serif font-bold mb-8 shimmer-text"></h2><p id="txt-intro-desc" class="text-xl font-light text-blue-100 mb-12"></p></div>
+    </section>
+
+    <!-- [5번] 숫자 -->
+    <section class="py-16 bg-white relative -mt-10 z-20 container mx-auto px-6">
+        <div class="bg-white rounded-3xl shadow-xl p-10 grid grid-cols-2 md:grid-cols-4 gap-8 text-center border border-gray-100 reveal">
+            <div class="relative"><h3 id="txt-num1" class="text-4xl font-bold text-blue-900 mb-2"></h3><p id="txt-num1-desc" class="text-gray-500 text-sm"></p></div>
+            <div class="relative"><h3 id="txt-num2" class="text-4xl font-bold text-blue-900 mb-2"></h3><p id="txt-num2-desc" class="text-gray-500 text-sm"></p></div>
+            <div class="relative"><h3 id="txt-num3" class="text-4xl font-bold text-blue-900 mb-2"></h3><p id="txt-num3-desc" class="text-gray-500 text-sm"></p></div>
+            <div><h3 id="txt-num4" class="text-4xl font-bold text-blue-900 mb-2"></h3><p id="txt-num4-desc" class="text-gray-500 text-sm"></p></div>
+        </div>
+    </section>
+
+    <!-- [6번] 철학 (파란 글씨 삭제됨!) -->
+    <section class="py-24 bg-gray-50">
+        <div class="max-w-5xl mx-auto px-6 flex flex-col md:flex-row-reverse items-center gap-12 reveal">
+            <div class="w-full md:w-1/2"><div class="relative"><div class="absolute -top-4 -right-4 w-20 h-20 bg-yellow-400 rounded-full opacity-20 blur-xl"></div><img id="img-philosophy" src="" class="rounded-2xl shadow-xl w-full h-[400px] object-cover"></div></div>
+            <div class="w-full md:w-1/2">
+                <!-- 여기 있던 파란색 OUR PHILOSOPHY 글자를 지웠습니다 -->
+                <h2 id="txt-philo-title" class="text-3xl font-bold text-gray-900 mb-6"></h2>
+                <div class="space-y-6">
+                    <div class="flex gap-4"><div class="w-10 h-10 rounded-full bg-white shadow-md flex items-center justify-center text-blue-900"><i class="fa-solid fa-user-shield"></i></div><div><h4 id="txt-philo1-title" class="font-bold text-gray-900"></h4><p id="txt-philo1-desc" class="text-gray-600 text-sm"></p></div></div>
+                    <div class="flex gap-4"><div class="w-10 h-10 rounded-full bg-white shadow-md flex items-center justify-center text-blue-900"><i class="fa-solid fa-heart-pulse"></i></div><div><h4 id="txt-philo2-title" class="font-bold text-gray-900"></h4><p id="txt-philo2-desc" class="text-gray-600 text-sm"></p></div></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- [7번] 장비 -->
+    <section class="py-24 bg-white twinkle-bg">
+        <div class="max-w-6xl mx-auto px-6">
+            <div class="text-center mb-16 reveal"><h2 class="text-3xl font-bold text-gray-900">0.01mm의 오차도 없는 첨단 장비</h2><p class="text-gray-500 mt-3">대학병원급 최신 장비로 안전하고 정확하게 진단합니다.</p></div>
+            <div class="grid md:grid-cols-3 gap-8 reveal">
+                <div class="group relative overflow-hidden rounded-xl h-80 shadow-lg cursor-pointer"><img id="img-tech1" src="" class="w-full h-full object-cover transition duration-500 group-hover:scale-110"><div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent flex flex-col justify-end p-6"><h3 class="text-white font-bold text-xl mb-1">초정밀 레이저</h3></div></div>
+                <div class="group relative overflow-hidden rounded-xl h-80 shadow-lg cursor-pointer"><img id="img-tech2" src="" class="w-full h-full object-cover transition duration-500 group-hover:scale-110"><div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent flex flex-col justify-end p-6"><h3 class="text-white font-bold text-xl mb-1">3D 안구 CT</h3></div></div>
+                <div class="group relative overflow-hidden rounded-xl h-80 shadow-lg cursor-pointer"><img id="img-tech3" src="" class="w-full h-full object-cover transition duration-500 group-hover:scale-110"><div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent flex flex-col justify-end p-6"><h3 class="text-white font-bold text-xl mb-1">안구 건조 치료기</h3></div></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- [8번] 의료진 -->
+    <section id="doctor" class="py-24 bg-gray-900 text-white relative overflow-hidden">
+        <div class="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/diagmonds-light.png')]"></div>
+        <div class="max-w-5xl mx-auto px-6 flex flex-col md:flex-row items-center gap-12 relative z-10 reveal">
+            <div class="w-full md:w-5/12"><div class="relative border-4 border-yellow-500/30 p-2 rounded-lg"><img id="img-doctor" src="" class="w-full rounded shadow-2xl filter brightness-110"><div class="absolute bottom-4 right-4 bg-white text-gray-900 px-4 py-1 font-bold text-sm shadow-lg">대표원장 김 브 라 이 트</div></div></div>
+            <div class="w-full md:w-7/12"><h3 id="txt-doc-eng" class="text-yellow-500 font-bold tracking-widest mb-2"></h3><h2 id="txt-doc-greeting" class="text-4xl font-serif font-bold mb-8 leading-snug"></h2><ul class="space-y-4 text-gray-300 font-light"><li class="flex items-center gap-3"><i class="fa-solid fa-certificate text-yellow-500"></i> <span id="txt-doc-hist1"></span></li><li class="flex items-center gap-3"><i class="fa-solid fa-certificate text-yellow-500"></i> <span id="txt-doc-hist2"></span></li><li class="flex items-center gap-3"><i class="fa-solid fa-certificate text-yellow-500"></i> <span id="txt-doc-hist3"></span></li></ul></div>
+        </div>
+    </section>
+
+    <!-- [9번] 시설 (수정됨!) -->
+    <section class="py-24 bg-white">
+        <div class="max-w-6xl mx-auto px-6 reveal">
+            <!-- [제목 수정] Healing Space 대신 프리미엄 시설이 들어갑니다 -->
+            <h2 class="text-3xl font-bold text-gray-900 mb-12">
+                <span id="txt-fac-title"></span> 
+                <span id="txt-fac-desc" class="text-base font-normal text-gray-500 ml-2"></span>
+            </h2>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <!-- 메인 사진 (왼쪽 2칸 차지) -->
+                <div class="col-span-2 row-span-2 overflow-hidden rounded-2xl"><img id="img-interior-main" src="" class="w-full h-full object-cover hover:scale-105 transition duration-700"></div>
+                <!-- 작은 사진들 (오른쪽 4칸 차지) -->
+                <div class="overflow-hidden rounded-2xl h-48"><img id="img-interior-1" src="" class="w-full h-full object-cover hover:scale-105 transition duration-700"></div>
+                <div class="overflow-hidden rounded-2xl h-48"><img id="img-interior-2" src="" class="w-full h-full object-cover hover:scale-105 transition duration-700"></div>
+                <div class="overflow-hidden rounded-2xl h-48"><img id="img-interior-3" src="" class="w-full h-full object-cover hover:scale-105 transition duration-700"></div>
+                <!-- ★추가된 칸★ -->
+                <div class="overflow-hidden rounded-2xl h-48"><img id="img-interior-4" src="" class="w-full h-full object-cover hover:scale-105 transition duration-700"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- [10번] 진료 과정 -->
+    <section id="process" class="py-24 bg-blue-50 twinkle-bg">
+        <div class="max-w-6xl mx-auto px-6">
+            <div class="text-center mb-16 reveal"><h2 class="text-3xl font-bold text-gray-900">체계적인 원스톱 진료 시스템</h2></div>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8 reveal">
+                <div class="bg-white p-6 rounded-xl shadow-lg text-center hover:-translate-y-2 transition"><div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-4 font-bold">1</div><h4 class="font-bold text-gray-800">예약 및 접수</h4></div>
+                <div class="bg-white p-6 rounded-xl shadow-lg text-center hover:-translate-y-2 transition"><div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-4 font-bold">2</div><h4 class="font-bold text-gray-800">1:1 정밀 검사</h4></div>
+                <div class="bg-white p-6 rounded-xl shadow-lg text-center hover:-translate-y-2 transition"><div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-4 font-bold">3</div><h4 class="font-bold text-gray-800">맞춤 상담/시술</h4></div>
+                <div class="bg-white p-6 rounded-xl shadow-lg text-center hover:-translate-y-2 transition"><div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-4 font-bold">4</div><h4 class="font-bold text-gray-800">회복 및 귀가</h4></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- [11번] 리뷰 -->
+    <section class="py-24 bg-gray-900 text-white text-center">
+        <div class="max-w-4xl mx-auto px-6 reveal">
+            <h2 class="text-3xl font-bold mb-4">"환자분들의 만족이 우리의 자부심입니다"</h2>
+            <div class="flex justify-center items-center gap-12 mb-10 mt-10"><div class="text-center"><div class="text-5xl font-bold text-yellow-400 mb-2">4.95</div><p class="text-gray-500 text-xs">평균 별점</p></div><div class="w-px h-16 bg-gray-700"></div><div class="text-center"><div class="text-5xl font-bold text-white mb-2">98%</div><p class="text-gray-500 text-xs">지인 추천 의사</p></div></div>
+            <a href="#" class="btn-map inline-block border border-gray-600 px-6 py-2 rounded-full text-sm hover:bg-white hover:text-black transition">네이버 리뷰 보러가기 →</a>
+        </div>
+    </section>
+
+    <!-- [12번] 오시는 길 (지도) -->
+    <section id="location" class="py-24 bg-gray-50">
+        <div class="max-w-6xl mx-auto px-6">
+            <div class="grid md:grid-cols-2 gap-10 reveal">
+                <!-- 지도 이미지 + 링크 기능 추가됨 -->
+                <div class="rounded-2xl overflow-hidden shadow-2xl h-[400px] border-4 border-white bg-gray-100 relative group cursor-pointer">
+                    <!-- 이미지가 들어가는 곳 -->
+                    <img id="img-map" src="" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                    
+                    <!-- 클릭하면 네이버 지도로 이동 -->
+                    <a href="#" class="btn-map absolute inset-0 bg-black/20 flex items-center justify-center opacity-0 group-hover:opacity-100 transition duration-300">
+                        <span class="bg-green-500 text-white px-6 py-3 rounded-full font-bold shadow-lg transform translate-y-4 group-hover:translate-y-0 transition duration-300">
+                            <i class="fa-solid fa-map-location-dot mr-2"></i> 네이버 지도로 보기
+                        </span>
+                    </a>
+                </div>
+
+                <!-- 텍스트 -->
+                <div class="flex flex-col justify-center">
+                    <div class="mb-8"><h3 class="text-sm font-bold text-blue-600 tracking-widest mb-2">LOCATION</h3><h2 class="text-3xl font-bold text-gray-900 mb-4">오시는 길</h2><p id="txt-address" class="text-xl font-medium text-gray-800 flex items-start gap-3"></p></div>
+                    <div class="mb-8 p-6 bg-white rounded-xl shadow-sm border border-gray-100"><h4 class="font-bold text-gray-900 mb-4 border-b pb-2 flex items-center gap-2"><i class="fa-regular fa-clock text-blue-900"></i> 진료 시간 안내</h4><div class="grid grid-cols-2 gap-y-3 text-sm"><div class="text-gray-500">평일</div><div class="font-bold text-gray-800">09:30 ~ 18:30</div><div class="text-gray-500">토요일</div><div class="font-bold text-gray-800">09:30 ~ 14:00</div><div class="text-gray-500">점심</div><div class="font-bold text-gray-800">13:00 ~ 14:00</div><div class="text-red-500">일/공휴일</div><div class="text-red-500 font-bold">휴진</div></div></div>
+                    
+                    <!-- [수정됨] 버튼 영역: 전화문의 아래 카톡문의 추가 -->
+                    <div class="flex flex-col gap-3">
+                        <a href="#" class="btn-call w-full bg-blue-900 text-white py-4 rounded-lg text-center font-bold hover:bg-blue-800 transition"><i class="fa-solid fa-phone mr-2"></i> 전화 문의</a>
+                        <a href="#" class="btn-kakao w-full bg-yellow-400 text-black py-4 rounded-lg text-center font-bold hover:bg-yellow-300 transition"><i class="fa-solid fa-comment mr-2"></i> 카톡 문의</a>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- [푸터] -->
+    <footer class="bg-gray-900 text-gray-400 py-12 text-sm border-t border-gray-800">
+        <div class="max-w-6xl mx-auto px-6">
+            <div class="flex flex-col md:flex-row justify-between items-center mb-8"><span class="font-bold text-white text-xl txt-name">BRIGHT EYES</span></div>
+            <div class="grid md:grid-cols-2 gap-8 text-xs text-gray-500 border-t border-gray-800 pt-8"><div><p id="txt-address-footer"></p><p id="txt-phone-footer"></p></div><div class="md:text-right"><p>COPYRIGHT © ALL RIGHTS RESERVED.</p></div></div>
+        </div>
+    </footer>
+
+    <!-- [하단] -->
+    <div class="fixed bottom-0 left-0 w-full bg-white z-50 flex md:hidden border-t"><a href="#" class="btn-call flex-1 py-4 text-center font-bold text-blue-900 border-r">전화상담</a><a href="#" class="btn-kakao flex-1 py-4 text-center font-bold bg-yellow-400">카톡문의</a></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.txt-name').forEach(el => el.innerText = 병원정보.이름);
+            document.querySelectorAll('.btn-call').forEach(el => el.href = `tel:${병원정보.전화번호}`);
+            document.querySelectorAll('.btn-kakao').forEach(el => { el.href = 병원정보.카톡링크; el.target = "_blank"; });
+            document.querySelectorAll('.btn-map').forEach(el => { el.href = 병원정보.지도링크; el.target = "_blank"; });
+            
+            const addrEl = document.getElementById('txt-address'); if(addrEl) addrEl.innerHTML = `<i class="fa-solid fa-location-dot mt-1 text-red-500"></i> ${병원정보.주소}`;
+            const ftAddr = document.getElementById('txt-address-footer'); if(ftAddr) ftAddr.innerText = `주소: ${병원정보.주소}`;
+            const ftPhone = document.getElementById('txt-phone-footer'); if(ftPhone) ftPhone.innerText = `전화: ${병원정보.전화번호}`;
+
+            const setText = (id, text) => { const el = document.getElementById(id); if(el) el.innerHTML = text; };
+
+            setText('txt-main-sub', 글자설정.메인_작은제목); setText('txt-main-title', 글자설정.메인_큰제목); setText('txt-main-desc', 글자설정.메인_설명); setText('txt-main-btn1', 글자설정.메인_버튼1); setText('txt-main-btn2', 글자설정.메인_버튼2);
+            setText('txt-check-title', 글자설정.진단_제목); setText('txt-check1-title', 글자설정.진단1_제목); setText('txt-check1-desc', 글자설정.진단1_내용); setText('txt-check2-title', 글자설정.진단2_제목); setText('txt-check2-desc', 글자설정.진단2_내용); setText('txt-check3-title', 글자설정.진단3_제목); setText('txt-check3-desc', 글자설정.진단3_내용);
+            setText('txt-danger-black', 글자설정.경고_검은글씨); setText('txt-danger-red', 글자설정.경고_붉은글씨); setText('txt-danger-desc', 글자설정.경고_설명); setText('txt-danger-count', 글자설정.경고_예약자수);
+            setText('txt-intro-title', 글자설정.소개_제목); setText('txt-intro-desc', 글자설정.소개_설명);
+            setText('txt-num1', 글자설정.숫자1); setText('txt-num1-desc', 글자설정.숫자1_설명); setText('txt-num2', 글자설정.숫자2); setText('txt-num2-desc', 글자설정.숫자2_설명); setText('txt-num3', 글자설정.숫자3); setText('txt-num3-desc', 글자설정.숫자3_설명); setText('txt-num4', 글자설정.숫자4); setText('txt-num4-desc', 글자설정.숫자4_설명);
+            setText('txt-philo-title', 글자설정.철학_제목); setText('txt-philo1-title', 글자설정.철학1_제목); setText('txt-philo1-desc', 글자설정.철학1_내용); setText('txt-philo2-title', 글자설정.철학2_제목); setText('txt-philo2-desc', 글자설정.철학2_내용);
+            setText('txt-doc-eng', 글자설정.원장_영어제목); setText('txt-doc-greeting', 글자설정.원장_인사말); setText('txt-doc-hist1', 글자설정.원장_이력1); setText('txt-doc-hist2', 글자설정.원장_이력2); setText('txt-doc-hist3', 글자설정.원장_이력3);
+            
+            // [9번] 시설 텍스트 적용 (추가됨)
+            setText('txt-fac-title', 글자설정.시설_제목); setText('txt-fac-desc', 글자설정.시설_설명);
+
+            for (const [id, url] of Object.entries(사진첩)) {
+                const img = document.getElementById(id);
+                if (img) img.src = url;
+            }
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('active'); });
+            });
+            document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+            
+            window.addEventListener('scroll', () => {
+                const nav = document.getElementById('navbar');
+                if (window.scrollY > 50) nav.classList.add('shadow-md'); else nav.classList.remove('shadow-md');
+            });
+        });
+    </script>
+</body>
+</html>
